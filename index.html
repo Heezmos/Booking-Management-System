@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MoF Conference Room Booking System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   MINISTRY OF FINANCE — CONFERENCE ROOM BOOKING
+   Sierra Leone Coat of Arms colour palette
+   ═══════════════════════════════════════════════════ */
+:root {
+  --g:#1EB53A; --gd:#158C2B; --gbg:#EAF7ED;
+  --b:#0072C6; --bd:#0059A0; --bbg:#E5F1FB;
+  --gold:#C9961A; --goldbg:#FEF6E4;
+  --bg:#F4F7F5; --sur:#FFFFFF;
+  --txt:#0D1F0F; --sub:#4A6352; --hint:#8BA898;
+  --bdr:rgba(0,114,198,0.13);
+  --sbg:#EAF7ED; --stxt:#158C2B;
+  --wbg:#FEF3D0; --wtxt:#B07A1A;
+  --dbg:#FDECEA; --dtxt:#C0392B;
+  --gbgr:#ECECEC; --gtxt:#666;
+  --r:10px; --rl:14px;
+  --sh:0 2px 12px rgba(0,0,0,.07);
+  --shm:0 6px 28px rgba(0,0,0,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;}
+ 
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;flex-direction:column;}
+.page.active{display:flex;}
+ 
+/* ── AUTH SHELL ── */
+.auth-shell{flex:1;background:linear-gradient(150deg,var(--bd) 0%,var(--b) 45%,var(--gd) 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.auth-card{background:var(--sur);border-radius:18px;overflow:hidden;box-shadow:0 8px 48px rgba(0,0,0,.22);animation:rise .45s ease both;}
+ 
+/* ── LOGIN ── */
+.login-wrap{display:grid;grid-template-columns:300px 1fr;width:860px;max-width:100%;}
+.login-panel{background:var(--bd);padding:40px 32px;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.login-panel::before{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(30,181,58,.2),transparent 70%);}
+.login-panel::after{content:'';position:absolute;bottom:-60px;left:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 70%);}
+.lp-crest{width:48px;height:48px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#fff;margin-bottom:24px;position:relative;z-index:1;}
+.lp-org{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;position:relative;z-index:1;}
+.lp-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:10px;position:relative;z-index:1;}
+.lp-desc{font-size:12.5px;color:rgba(255,255,255,.5);line-height:1.7;position:relative;z-index:1;}
+.lp-pills{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;}
+.lp-pill-lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:2px;}
+.pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 12px;font-size:11.5px;color:rgba(255,255,255,.75);}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.login-form{padding:42px 38px;display:flex;flex-direction:column;justify-content:center;}
+.flag-top{display:flex;height:4px;margin-bottom:20px;}
+.ft-g{flex:1;background:var(--g);} .ft-w{flex:1;background:#fff;} .ft-b{flex:1;background:var(--b);}
+.login-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--txt);margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--sub);margin-bottom:22px;}
+.demo-box{background:var(--gbg);border:1px solid rgba(30,181,58,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:var(--gd);margin-bottom:18px;line-height:1.6;}
+ 
+/* ── APP SHELL ── */
+.app-shell{flex:1;display:flex;flex-direction:column;}
+.app-header{background:var(--b);height:54px;display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-shrink:0;}
+.flag-strip{position:absolute;bottom:0;left:0;right:0;height:3px;display:flex;}
+.fs-g{flex:1;background:var(--g);} .fs-w{flex:1;background:#fff;} .fs-b{flex:1;background:var(--b);}
+.hdr-crest{width:34px;height:34px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.hdr-brand .org{font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);}
+.hdr-brand .title{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#fff;}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.hdr-user{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:40px;padding:4px 13px 4px 5px;}
+.hdr-av{width:26px;height:26px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;}
+.hdr-name{font-size:12px;color:#fff;font-weight:500;}
+.btn-out{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.85);font-size:11px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;transition:background .15s;}
+.btn-out:hover{background:rgba(255,255,255,.12);}
+ 
+/* ── TAB NAV ── */
+.tab-nav{background:var(--sur);border-bottom:1.5px solid var(--bdr);padding:0 24px;display:flex;position:sticky;top:54px;z-index:200;flex-shrink:0;}
+.tab-nav button{padding:13px 18px;font-size:13px;font-weight:500;color:var(--sub);background:none;border:none;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:color .15s,background .15s;white-space:nowrap;position:relative;font-family:'Plus Jakarta Sans',sans-serif;}
+.tab-nav button:hover{color:var(--txt);background:rgba(30,181,58,.04);}
+.tab-nav button.active{color:var(--gd);border-bottom-color:var(--g);font-weight:600;}
+.nbadge{background:#c0392b;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:20px;margin-left:2px;}
+ 
+/* ── VIEWS ── */
+.view{display:none;flex:1;overflow-y:auto;}
+.view.active{display:block;}
+.page-body{padding:26px 24px;}
+.pg-hdr{margin-bottom:22px;}
+.pg-hdr .bc{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--hint);margin-bottom:5px;}
+.pg-hdr h1{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--txt);}
+.pg-hdr p{font-size:13px;color:var(--sub);margin-top:4px;}
+.pg-hdr-row{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+ 
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.stat-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px 18px;position:relative;overflow:hidden;transition:box-shadow .18s;}
+.stat-card:hover{box-shadow:var(--shm);}
+.stat-card .s-bar{position:absolute;top:0;left:0;right:0;height:3px;}
+.s-lbl{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);margin-bottom:8px;}
+.s-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--txt);line-height:1;margin-bottom:3px;}
+.s-sub{font-size:11px;color:var(--hint);}
+ 
+/* ── CARDS ── */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh);}
+.card+.card{margin-top:14px;}
+.card-hdr{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.card-hdr h2{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--txt);}
+.card-body{padding:18px;}
+ 
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;padding:9px 18px;border-radius:var(--r);border:none;cursor:pointer;text-decoration:none;transition:all .18s;white-space:nowrap;}
+.btn:active{transform:scale(.98);}
+.btn-g{background:var(--g);color:#fff;} .btn-g:hover{background:var(--gd);}
+.btn-b{background:var(--b);color:#fff;} .btn-b:hover{background:var(--bd);}
+.btn-gold{background:var(--gold);color:#fff;} .btn-gold:hover{background:#a87c15;}
+.btn-ghost{background:transparent;border:1.5px solid var(--bdr);color:var(--txt);} .btn-ghost:hover{border-color:var(--g);background:var(--gbg);}
+.btn-danger{background:#c0392b;color:#fff;} .btn-danger:hover{background:#a93226;}
+.btn-dg{background:transparent;border:1.5px solid rgba(192,57,43,.3);color:#c0392b;} .btn-dg:hover{background:var(--dbg);}
+.btn-sm{font-size:11.5px;padding:6px 12px;} .btn-xs{font-size:10.5px;padding:4px 10px;}
+ 
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+.bs{background:var(--sbg);color:var(--stxt);} .bp{background:var(--wbg);color:var(--wtxt);}
+.bd{background:var(--dbg);color:var(--dtxt);} .bb{background:var(--bbg);color:var(--bd);}
+.bgr{background:var(--gbgr);color:var(--gtxt);}
+ 
+/* ── ALERTS ── */
+.alert{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:var(--r);font-size:13px;margin-bottom:16px;border-left:4px solid;}
+.alert-s{background:var(--sbg);border-color:var(--g);color:var(--gd);}
+.alert-e{background:var(--dbg);border-color:#c0392b;color:#c0392b;}
+.alert-i{background:var(--bbg);border-color:var(--b);color:var(--bd);}
+ 
+/* ── FORMS ── */
+.fg{margin-bottom:16px;}
+.fl{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--txt);margin-bottom:7px;}
+.fi{width:100%;padding:10px 13px;border:1.5px solid var(--bdr);border-radius:var(--r);font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:var(--txt);background:var(--sur);outline:none;transition:border-color .2s,box-shadow .2s;}
+.fi:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(30,181,58,.15);}
+.fi::placeholder{color:#A0C4AF;}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234A6352' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px;}
+textarea.fi{resize:vertical;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-hint{font-size:11px;color:var(--hint);margin-top:5px;}
+.notice-box{background:var(--bbg);border:1px solid rgba(0,114,198,.2);border-radius:var(--r);padding:11px 14px;font-size:12px;color:var(--bd);line-height:1.6;margin-bottom:18px;}
+ 
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--hint);padding:11px 14px;text-align:left;background:#F0F5F2;border-bottom:1px solid var(--bdr);}
+tbody td{padding:13px 14px;font-size:13px;border-bottom:1px solid var(--bdr);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--gbg);}
+ 
+/* ── BOOKING ROW ── */
+.bk-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,114,198,.07);}
+.bk-row:last-child{border-bottom:none;}
+.bk-date{text-align:center;width:38px;flex-shrink:0;}
+.bk-date .d{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--txt);line-height:1;}
+.bk-date .m{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--b);}
+.bk-bar{width:3px;border-radius:3px;background:var(--g);align-self:stretch;flex-shrink:0;min-height:28px;}
+.bk-info{flex:1;}
+.bk-info .bi-room{font-size:13px;font-weight:600;color:var(--txt);}
+.bk-info .bi-meta{font-size:11px;color:var(--sub);margin-top:3px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+ 
+/* ── ROOM CARDS ── */
+.rooms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.room-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;transition:box-shadow .18s,transform .18s;}
+.room-card:hover{box-shadow:var(--shm);transform:translateY(-2px);}
+.rc-img{height:110px;background:linear-gradient(135deg,var(--b) 0%,var(--bd) 100%);display:flex;align-items:center;justify-content:center;position:relative;}
+.rc-img .ri{font-size:38px;opacity:.22;}
+.avail-pill{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.45);border-radius:40px;padding:3px 9px;font-size:10px;font-weight:600;color:#fff;}
+.adot{width:6px;height:6px;border-radius:50%;}
+.rc-body{padding:13px 15px;}
+.rc-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--txt);margin-bottom:6px;}
+.rc-meta{font-size:11px;color:var(--sub);display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+.feat{font-size:10px;font-weight:600;padding:2px 8px;background:var(--gbg);color:var(--gd);border-radius:5px;margin-right:4px;margin-bottom:4px;display:inline-block;}
+.rc-foot{padding:10px 15px;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.nxt{font-size:11px;color:var(--sub);}
+ 
+/* ── QUICK ROOM ── */
+.quick-room{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--bdr);border-radius:9px;margin-bottom:8px;cursor:pointer;transition:all .15s;background:none;width:100%;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
+.quick-room:hover{border-color:var(--g);background:var(--gbg);}
+.qr-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.qr-name{font-size:13px;font-weight:600;color:var(--txt);flex:1;}
+.qr-cap{font-size:11px;color:var(--hint);}
+ 
+/* ── CALENDAR ── */
+.cal-layout{display:grid;grid-template-columns:1fr 280px;gap:18px;}
+.big-cal{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;}
+.cal-nav{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.c-month{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--txt);}
+.cnbtn{background:transparent;border:1.5px solid var(--bdr);color:var(--txt);font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif;}
+.cnbtn:hover{border-color:var(--g);background:var(--gbg);color:var(--gd);}
+.cal-grid-wrap{padding:14px 16px;}
+.cal-wk-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px;}
+.wl{text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--hint);padding:4px 0;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;position:relative;color:var(--txt);transition:background .12s;border:1.5px solid transparent;background:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.cday:hover:not(.today){background:var(--gbg);}
+.cday.today{background:var(--g);color:#fff;font-weight:700;}
+.cday.other-month{color:#C0D4C8;}
+.cday.has-event{border-color:rgba(0,114,198,.25);background:var(--bbg);}
+.cday.has-event:hover{border-color:var(--b);}
+.cday.today.has-event{background:var(--g);border-color:rgba(255,255,255,.4);}
+.cday.selected:not(.today){background:var(--gbg);border-color:var(--g);}
+.cday .ev-dot{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--b);}
+.cday.today .ev-dot{background:rgba(255,255,255,.8);}
+.cal-legend{padding:10px 16px;border-top:1px solid var(--bdr);display:flex;gap:16px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--hint);}
+ 
+/* ── BOOKING FORM ── */
+.book-layout{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start;}
+.slots-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;}
+.slot{padding:9px 4px;border:1.5px solid var(--bdr);border-radius:8px;text-align:center;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;color:var(--txt);background:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.slot:hover:not(.booked){border-color:var(--g);background:var(--gbg);color:var(--gd);}
+.slot.booked{background:var(--bg);color:#B0C4B8;cursor:not-allowed;text-decoration:line-through;font-size:10px;}
+.rm-panel{background:var(--bd);border-radius:var(--rl);overflow:hidden;color:#fff;}
+.rp-hdr{background:#004A87;padding:20px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);}
+.rp-hdr .ri{font-size:34px;margin-bottom:8px;}
+.rp-hdr .rn{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;}
+.rp-body{padding:16px 20px;}
+.rp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;}
+.rp-row:last-child{border-bottom:none;}
+.rp-row .rl{color:rgba(255,255,255,.5);} .rp-row .rv{font-weight:600;}
+.bk-preview{background:rgba(30,181,58,.12);border:1px solid rgba(30,181,58,.3);border-radius:var(--r);padding:14px 18px;margin:12px 18px;}
+.bp-title{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:10px;}
+.bp-row{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.65);margin-bottom:5px;}
+.bp-row span:last-child{font-weight:700;color:#fff;}
+ 
+/* ── MY BOOKINGS ── */
+.my-tabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:18px;}
+.my-tab{padding:10px 18px;font-size:13px;font-weight:600;color:var(--hint);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;display:flex;align-items:center;gap:7px;transition:all .15s;background:none;border-left:none;border-right:none;border-top:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.my-tab:hover{color:var(--txt);}
+.my-tab.active{color:var(--gd);border-bottom-color:var(--g);}
+.my-tab .tc{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--bg);color:var(--hint);}
+.my-tab.active .tc{background:var(--g);color:#fff;}
+.bk-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;display:grid;grid-template-columns:5px 1fr;margin-bottom:11px;transition:box-shadow .18s;}
+.bk-card:hover{box-shadow:var(--shm);}
+.bk-inner{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;padding:14px 18px;}
+.bkc-date{text-align:center;}
+.bkc-date .d{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--txt);line-height:1;}
+.bkc-date .m{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--b);}
+.bkc-date .y{font-size:10px;color:var(--hint);}
+.bkc-info .bi-room{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--txt);margin-bottom:5px;}
+.bkc-info .bi-meta{font-size:11.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:8px;}
+.admin-note{margin-top:8px;font-size:12px;color:var(--sub);background:var(--gbg);border-left:3px solid var(--g);padding:7px 11px;border-radius:0 7px 7px 0;}
+.bkc-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+ 
+/* ── NOTIFICATIONS ── */
+.ni{display:flex;gap:13px;padding:14px 18px;border-bottom:1px solid var(--bdr);transition:background .12s;}
+.ni:last-child{border-bottom:none;}
+.ni.unread{background:var(--gbg);}
+.ni-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ni-s{background:var(--sbg);} .ni-i{background:var(--bbg);} .ni-d{background:var(--dbg);}
+.ni-msg{font-size:13px;color:var(--txt);line-height:1.5;}
+.ni-date{font-size:11px;color:var(--hint);margin-top:4px;}
+ 
+/* ── ADMIN ── */
+.admin-tabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:20px;}
+.admin-tab{padding:10px 18px;font-size:13px;font-weight:600;color:var(--hint);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .15s;background:none;border-left:none;border-right:none;border-top:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.admin-tab:hover{color:var(--txt);}
+.admin-tab.active{color:var(--bd);border-bottom-color:var(--b);}
+ 
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--sur);border-radius:var(--rl);width:100%;max-width:480px;overflow:hidden;animation:pop .2s ease;}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-hdr{background:var(--bd);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;}
+.modal-hdr h3{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#fff;}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;}
+.modal-body{padding:22px;}
+ 
+/* ── FILTER ── */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.filter-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);}
+.fp{padding:6px 15px;border-radius:40px;border:1.5px solid var(--bdr);font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;background:var(--sur);transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif;}
+.fp:hover,.fp.active{background:var(--g);color:#fff;border-color:var(--g);}
+ 
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:56px 24px;}
+.empty-state .ei{font-size:50px;margin-bottom:14px;}
+.empty-state h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--txt);margin-bottom:6px;}
+.empty-state p{font-size:13px;color:var(--sub);margin-bottom:18px;}
+ 
+/* ── BARS (reports) ── */
+.bar-row{margin-bottom:12px;}
+.bar-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;}
+.bar-label span:first-child{font-weight:600;}
+.bar-label span:last-child{color:var(--hint);}
+.bar-bg{background:var(--bg);border-radius:4px;height:6px;}
+.bar-fill{height:6px;border-radius:4px;transition:width .4s;}
+ 
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .rooms-grid{grid-template-columns:repeat(2,1fr);}
+  .cal-layout{grid-template-columns:1fr;}
+  .book-layout{grid-template-columns:1fr;}
+  .bk-inner{grid-template-columns:1fr;}
+  .login-panel{display:none;}
+  .login-wrap{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr;}
+  .rooms-grid{grid-template-columns:1fr;}
+  .page-body{padding:16px;}
+  .form-row{grid-template-columns:1fr;}
+  .tab-nav button{padding:11px 10px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+ 
+<!-- ═══════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="auth-shell">
+    <div class="auth-card login-wrap">
+      <div class="login-panel">
+        <div class="lp-crest">MF</div>
+        <div class="lp-org">Republic of Sierra Leone</div>
+        <div class="lp-title">Ministry of Finance Conference Room Booking</div>
+        <div class="lp-desc">ICT Department portal for reserving conference rooms, training halls, and meeting spaces.</div>
+        <div class="lp-pills">
+          <div class="lp-pill-lbl">Live Availability</div>
+          <div class="pill"><span class="pdot" style="background:#1EB53A;"></span>Board Room A &nbsp;·&nbsp; Available now</div>
+          <div class="pill"><span class="pdot" style="background:#e74c3c;"></span>ICT Training Lab &nbsp;·&nbsp; Booked until 15:00</div>
+          <div class="pill"><span class="pdot" style="background:#1EB53A;"></span>Meeting Room B &nbsp;·&nbsp; Available now</div>
+        </div>
+      </div>
+      <div class="login-form">
+        <div class="flag-top"><div class="ft-g"></div><div class="ft-w"></div><div class="ft-b"></div></div>
+        <div class="login-title">Welcome back</div>
+        <div class="login-sub">Sign in with your Ministry credentials</div>
+        <div class="demo-box">
+          <strong>Demo accounts:</strong><br>
+          👤 Admin: <code>admin</code> / <code>admin123</code><br>
+          👤 Staff: <code>jbangura</code> / <code>pass123</code>
+        </div>
+        <div id="login-err" class="alert alert-e" style="display:none;"></div>
+        <div class="fg"><label class="fl">Username</label><input type="text" class="fi" id="l-user" placeholder="e.g. jbangura"></div>
+        <div class="fg"><label class="fl">Password</label><input type="password" class="fi" id="l-pass" placeholder="••••••••"></div>
+        <button class="btn btn-g" style="width:100%;justify-content:center;padding:12px;" onclick="doLogin()">Sign In →</button>
+        <p style="text-align:center;font-size:13px;color:var(--sub);margin-top:18px;">No account? <button class="btn btn-ghost btn-sm" onclick="showPage('page-register')">Register here</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════
+     PAGE: REGISTER
+═══════════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="auth-shell">
+    <div class="auth-card" style="width:100%;max-width:500px;">
+      <div style="background:var(--bd);padding:20px 28px;display:flex;align-items:center;gap:14px;">
+        <div class="lp-crest" style="margin-bottom:0;width:42px;height:42px;font-size:15px;">MF</div>
+        <div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);">Ministry of Finance · ICT Department</div>
+          <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;">Create Your Account</div>
+        </div>
+      </div>
+      <div style="display:flex;height:3px;"><div style="flex:1;background:var(--g);"></div><div style="flex:1;background:#fff;"></div><div style="flex:1;background:var(--b);"></div></div>
+      <div style="padding:28px 32px;">
+        <div class="notice-box">ℹ &nbsp;Registration is restricted to Ministry of Finance staff.</div>
+        <div id="reg-err" class="alert alert-e" style="display:none;"></div>
+        <div id="reg-ok"  class="alert alert-s" style="display:none;"></div>
+        <div class="form-row">
+          <div class="fg"><label class="fl">First Name</label><input type="text" class="fi" id="r-fn" placeholder="John"></div>
+          <div class="fg"><label class="fl">Last Name</label><input type="text" class="fi" id="r-ln" placeholder="Bangura"></div>
+        </div>
+        <div class="fg"><label class="fl">Email Address</label><input type="email" class="fi" id="r-em" placeholder="j.bangura@mof.gov.sl"><div class="form-hint">Use your official Ministry email</div></div>
+        <div class="fg"><label class="fl">Department</label>
+          <select class="fi" id="r-dp">
+            <option value="">— Select —</option>
+            <option>ICT Department</option><option>Finance &amp; Accounts</option><option>Human Resources</option>
+            <option>Procurement</option><option>Internal Audit</option><option>Planning &amp; Research</option><option>Administration</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Username</label><input type="text" class="fi" id="r-un" placeholder="jbangura"></div>
+        <div class="form-row">
+          <div class="fg"><label class="fl">Password</label><input type="password" class="fi" id="r-pw" placeholder="••••••••"></div>
+          <div class="fg"><label class="fl">Confirm</label><input type="password" class="fi" id="r-pw2" placeholder="••••••••"></div>
+        </div>
+        <button class="btn btn-g" style="width:100%;justify-content:center;padding:12px;" onclick="doRegister()">Create Account →</button>
+        <p style="text-align:center;font-size:13px;color:var(--sub);margin-top:16px;">Already have an account? <button class="btn btn-ghost btn-sm" onclick="showPage('page-login')">Sign in</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════
+     PAGE: MAIN APP
+═══════════════════════════════════════════ -->
+<div id="page-app" class="page">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="hdr-crest">MF</div>
+      <div class="hdr-brand">
+        <div class="org">Republic of Sierra Leone · Ministry of Finance</div>
+        <div class="title">Conference Room Booking System</div>
+      </div>
+      <div class="hdr-right">
+        <div class="hdr-user">
+          <div class="hdr-av" id="hdr-av">JB</div>
+          <span class="hdr-name" id="hdr-name">James Bangura</span>
+        </div>
+        <button class="btn-out" onclick="doLogout()">Sign Out</button>
+      </div>
+      <div class="flag-strip"><span class="fs-g"></span><span class="fs-w"></span><span class="fs-b"></span></div>
+    </header>
+ 
+    <!-- Tab Nav -->
+    <nav class="tab-nav" id="tab-nav">
+      <button onclick="switchView('dashboard')" id="tn-dashboard" class="active">🏠 Dashboard</button>
+      <button onclick="switchView('rooms')"     id="tn-rooms">🚪 Rooms</button>
+      <button onclick="switchView('calendar')"  id="tn-calendar">📆 Calendar</button>
+      <button onclick="switchView('mybookings')"id="tn-mybookings">📋 My Bookings</button>
+      <button onclick="switchView('notifications')" id="tn-notifications">🔔 Notifications<span class="nbadge" id="notif-badge" style="display:none;">0</span></button>
+      <button onclick="switchView('admin')" id="tn-admin" style="display:none;color:var(--gold);">⚙️ Admin</button>
+    </nav>
+ 
+    <!-- ── DASHBOARD VIEW ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-body">
+        <div class="pg-hdr pg-hdr-row">
+          <div><div class="bc">Home</div><h1 id="db-greet">Good morning</h1><p id="db-date"></p></div>
+          <button class="btn btn-g" onclick="switchView('book')">+ Book a Room</button>
+        </div>
+        <div class="stats-row" id="db-stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 290px;gap:18px;" class="two-col-db">
+          <div>
+            <div class="card">
+              <div class="card-hdr"><h2>Upcoming Bookings</h2><button class="btn btn-ghost btn-sm" onclick="switchView('mybookings')">View All</button></div>
+              <div class="card-body" style="padding-top:6px;padding-bottom:6px;" id="db-upcoming"></div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><h2>Today's Room Schedule</h2></div>
+              <div class="card-body" style="padding-top:6px;padding-bottom:6px;" id="db-schedule"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-hdr"><h2>Quick Book</h2></div>
+              <div class="card-body">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);margin-bottom:12px;">Available Right Now</div>
+                <div id="db-quick"></div>
+                <button class="btn btn-b" style="width:100%;justify-content:center;margin-top:10px;" onclick="switchView('rooms')">Browse All Rooms</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><h2>📋 Notice</h2></div>
+              <div class="card-body">
+                <p style="font-size:13px;color:var(--sub);line-height:1.7;margin-bottom:12px;">Bookings are confirmed instantly. You will receive a notification as soon as your room is reserved.</p>
+                <div style="background:var(--bg);border-left:3px solid var(--g);border-radius:0 8px 8px 0;padding:11px 14px;font-size:12.5px;">📞 ICT Help Desk: <strong>Ext. 201</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ── ROOMS VIEW ── -->
+    <div class="view" id="view-rooms">
+      <div class="page-body">
+        <div class="pg-hdr pg-hdr-row">
+          <div><div class="bc">Rooms</div><h1>Conference Rooms</h1><p>Browse available rooms and submit a booking request.</p></div>
+          <button class="btn btn-g" onclick="switchView('book')">+ Book a Room</button>
+        </div>
+        <div class="filter-bar">
+          <span class="filter-lbl">Filter:</span>
+          <button class="fp active" onclick="roomFilter(this,'all')">All Rooms</button>
+          <button class="fp" onclick="roomFilter(this,'available')">Available Now</button>
+          <button class="fp" onclick="roomFilter(this,'small')">Small (≤10)</button>
+          <button class="fp" onclick="roomFilter(this,'large')">Large (10+)</button>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+            <span class="filter-lbl">Date:</span>
+            <input type="date" class="fi" id="room-date" style="width:auto;" onchange="renderRooms()">
+          </div>
+        </div>
+        <div class="rooms-grid" id="rooms-grid"></div>
+        <div class="empty-state" id="rooms-empty" style="display:none;"><div class="ei">🏚</div><h3>No rooms found</h3><p>Try a different filter.</p></div>
+      </div>
+    </div>
+ 
+    <!-- ── CALENDAR VIEW ── -->
+    <div class="view" id="view-calendar">
+      <div class="page-body">
+        <div class="pg-hdr pg-hdr-row">
+          <div><div class="bc">Calendar</div><h1>Booking Calendar</h1><p>View all room bookings across the Ministry.</p></div>
+          <button class="btn btn-g" onclick="switchView('book')">+ Book a Room</button>
+        </div>
+        <div class="cal-layout">
+          <div class="big-cal">
+            <div class="cal-nav">
+              <span class="c-month" id="cal-title"></span>
+              <div style="display:flex;gap:6px;">
+                <button class="cnbtn" onclick="calMonth(-1)">&#8249; Prev</button>
+                <button class="cnbtn" onclick="calToday()">Today</button>
+                <button class="cnbtn" onclick="calMonth(1)">Next &#8250;</button>
+              </div>
+            </div>
+            <div class="cal-grid-wrap">
+              <div class="cal-wk-labels"><div class="wl">Mon</div><div class="wl">Tue</div><div class="wl">Wed</div><div class="wl">Thu</div><div class="wl">Fri</div><div class="wl">Sat</div><div class="wl">Sun</div></div>
+              <div class="cal-days" id="cal-days"></div>
+            </div>
+            <div class="cal-legend">
+              <div class="leg"><span style="width:14px;height:14px;border-radius:4px;background:var(--g);display:inline-block;"></span>Today</div>
+              <div class="leg"><span style="width:14px;height:14px;border-radius:4px;background:var(--bbg);border:1.5px solid rgba(0,114,198,.25);display:inline-block;"></span>Has bookings</div>
+              <div class="leg"><span style="width:14px;height:14px;border-radius:4px;background:var(--gbg);border:1.5px solid var(--g);display:inline-block;"></span>Selected</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-hdr" style="padding:11px 14px;">
+                <h2 style="font-size:13px;" id="mini-title"></h2>
+                <div style="display:flex;gap:5px;">
+                  <button class="cnbtn" style="font-size:10px;padding:3px 8px;" onclick="calMonth(-1)">&#8249;</button>
+                  <button class="cnbtn" style="font-size:10px;padding:3px 8px;" onclick="calMonth(1)">&#8250;</button>
+                </div>
+              </div>
+              <div class="card-body" style="padding:8px 12px 12px;">
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px;" id="mini-lbls"></div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;" id="mini-days"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><h2 id="ev-title">Select a date</h2></div>
+              <div id="ev-body"></div>
+            </div>
+            <button class="btn btn-g" style="justify-content:center;" onclick="switchView('book')">+ Book a Room</button>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ── BOOK VIEW ── -->
+    <div class="view" id="view-book">
+      <div class="page-body">
+        <div class="pg-hdr">
+          <div class="bc"><button style="background:none;border:none;color:var(--hint);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;padding:0;font-family:'Plus Jakarta Sans',sans-serif;" onclick="switchView('rooms')">Rooms</button> / Book a Room</div>
+          <h1 id="book-title">Book a Room</h1>
+          <p>Fill in the details below. Your booking will be confirmed instantly.</p>
+        </div>
+        <div id="book-success" class="alert alert-s" style="display:none;font-size:14px;padding:16px;">
+          ✓ &nbsp;Room booked successfully! Your booking is confirmed. &nbsp;<button class="btn btn-ghost btn-sm" onclick="switchView('dashboard')">Back to Dashboard →</button>
+        </div>
+        <div class="book-layout" id="book-form">
+          <div>
+            <div class="card">
+              <div class="card-hdr"><h2>🚪 Select Room</h2></div>
+              <div class="card-body"><div class="fg"><label class="fl">Conference Room</label><select class="fi" id="bk-room" onchange="onBookRoom()"><option value="">— Choose a room —</option></select></div></div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><h2>📅 Date &amp; Time</h2></div>
+              <div class="card-body">
+                <div class="fg"><label class="fl">Booking Date</label><input type="date" class="fi" id="bk-date" onchange="onBookDate()"></div>
+                <div class="form-row">
+                  <div class="fg"><label class="fl">Start Time</label><select class="fi" id="bk-st" onchange="onBookTime()"><option value="">— Select —</option></select></div>
+                  <div class="fg"><label class="fl">End Time</label><select class="fi" id="bk-et" onchange="onBookTime()"><option value="">— Select —</option></select><div class="form-hint">Max 4 hours per booking</div></div>
+                </div>
+                <div id="bk-cwarn" class="alert alert-e" style="display:none;"></div>
+                <div>
+                  <div style="font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--hint);margin-bottom:8px;">Room Schedule — Selected Date</div>
+                  <div class="slots-grid" id="bk-slots"><div style="grid-column:1/-1;font-size:12px;color:var(--hint);">Select a room and date to see availability</div></div>
+                  <div class="form-hint" style="margin-top:8px;">Click a free slot to pre-fill the start time</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><h2>📋 Booking Details</h2></div>
+              <div class="card-body">
+                <div class="fg"><label class="fl">Purpose of Booking</label><input type="text" class="fi" id="bk-purp" placeholder="e.g. Q3 Budget Review Meeting"></div>
+                <div class="form-row">
+                  <div class="fg"><label class="fl">Attendees</label><input type="number" class="fi" id="bk-att" min="1" placeholder="e.g. 8"><div class="form-hint" id="bk-caphint">Select a room first</div></div>
+                  <div class="fg"><label class="fl">Department</label>
+                    <select class="fi" id="bk-dept">
+                      <option value="">— Select —</option>
+                      <option>ICT Department</option><option>Finance &amp; Accounts</option><option>Human Resources</option>
+                      <option>Procurement</option><option>Internal Audit</option><option>Planning &amp; Research</option><option>Administration</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="fg"><label class="fl">Additional Requirements <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--hint);">(optional)</span></label><textarea class="fi" id="bk-req" rows="3" placeholder="e.g. Extra chairs, refreshments…"></textarea></div>
+                <div id="bk-ferr" class="alert alert-e" style="display:none;"></div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:4px;">
+                  <button class="btn btn-ghost" onclick="switchView('rooms')">Cancel</button>
+                  <button class="btn btn-g" onclick="submitBooking()" style="padding:10px 28px;">Submit Booking →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="rm-panel">
+              <div class="rp-hdr"><div class="ri" id="bk-pi">🏛</div><div class="rn" id="bk-pn">Select a Room</div></div>
+              <div class="rp-body">
+                <div class="rp-row"><span class="rl">Capacity</span><span class="rv" id="bk-pcap">—</span></div>
+                <div class="rp-row"><span class="rl">Location</span><span class="rv" id="bk-ploc">—</span></div>
+                <div class="rp-row"><span class="rl">Floor</span><span class="rv" id="bk-pfl">—</span></div>
+                <div class="rp-row"><span class="rl">Status</span><span class="rv" id="bk-pst">—</span></div>
+                <div class="rp-row"><span class="rl">Equipment</span><span class="rv" id="bk-pft" style="font-size:11px;text-align:right;line-height:1.5;">—</span></div>
+              </div>
+              <div class="bk-preview" id="bk-prev" style="display:none;">
+                <div class="bp-title">Your Selection</div>
+                <div class="bp-row"><span>Room</span><span id="pp-room">—</span></div>
+                <div class="bp-row"><span>Date</span><span id="pp-date">—</span></div>
+                <div class="bp-row"><span>Time</span><span id="pp-time">—</span></div>
+                <div class="bp-row"><span>Duration</span><span id="pp-dur">—</span></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px;">
+              <div class="card-body">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--hint);margin-bottom:10px;">Booking Policy</div>
+                <ul style="font-size:12.5px;color:var(--sub);line-height:1.9;padding-left:16px;">
+                  <li>Book at least 1 hour in advance</li>
+                  <li>Maximum 4 hours per booking</li>
+                  <li>Cancel at least 30 mins before start</li>
+                  <li>Bookings are confirmed instantly</li>
+                </ul>
+                <div style="background:var(--bg);border-left:3px solid var(--g);border-radius:0 8px 8px 0;padding:10px 13px;font-size:12px;margin-top:12px;">📞 ICT Help Desk: <strong>Ext. 201</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ── MY BOOKINGS VIEW ── -->
+    <div class="view" id="view-mybookings">
+      <div class="page-body">
+        <div class="pg-hdr pg-hdr-row">
+          <div><div class="bc">Bookings</div><h1>My Bookings</h1><p>Track all your conference room requests.</p></div>
+          <button class="btn btn-g" onclick="switchView('book')">+ New Booking</button>
+        </div>
+        <div class="stats-row" id="mb-stats"></div>
+        <div class="my-tabs">
+          <button class="my-tab active" onclick="mbTab(this,'all')">All <span class="tc" id="tc-all">0</span></button>
+          <button class="my-tab" onclick="mbTab(this,'upcoming')">Upcoming <span class="tc" id="tc-up">0</span></button>
+          <button class="my-tab" onclick="mbTab(this,'past')">Past <span class="tc" id="tc-past">0</span></button>
+        </div>
+        <div id="mb-list"></div>
+        <div class="empty-state" id="mb-empty" style="display:none;"><div class="ei">📭</div><h3>No bookings found</h3><p>No bookings in this category.</p><button class="btn btn-g" onclick="switchView('book')">Book a Room</button></div>
+      </div>
+    </div>
+ 
+    <!-- ── NOTIFICATIONS VIEW ── -->
+    <div class="view" id="view-notifications">
+      <div class="page-body">
+        <div class="pg-hdr pg-hdr-row">
+          <div><div class="bc">Notifications</div><h1>Notifications</h1><p>Updates on your booking requests.</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All as Read</button>
+        </div>
+        <div class="card" id="ni-card"><div id="ni-list"></div></div>
+        <div class="empty-state" id="ni-empty" style="display:none;"><div class="ei">🔔</div><h3>All caught up!</h3><p>No notifications yet.</p></div>
+      </div>
+    </div>
+ 
+    <!-- ── ADMIN VIEW ── -->
+    <div class="view" id="view-admin">
+      <div class="page-body">
+        <div class="pg-hdr"><div class="bc">Admin</div><h1>Admin Panel</h1><p>Manage bookings, users, and rooms across the Ministry.</p></div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="adminTab(this,'bookings')">📋 Bookings</button>
+          <button class="admin-tab" onclick="adminTab(this,'users')">👥 Users</button>
+          <button class="admin-tab" onclick="adminTab(this,'rooms')">🚪 Rooms</button>
+          <button class="admin-tab" onclick="adminTab(this,'reports')">📊 Reports</button>
+        </div>
+        <!-- Bookings -->
+        <div id="atab-bookings">
+          <div class="filter-bar">
+            <span class="filter-lbl">Status:</span>
+            <button class="fp active" onclick="adminBkFilter(this,'all')">All</button>
+            <button class="fp" onclick="adminBkFilter(this,'approved')">Confirmed</button>
+            <button class="fp" onclick="adminBkFilter(this,'declined')">Cancelled</button>
+          </div>
+          <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Room</th><th>Requested By</th><th>Purpose</th><th>Time</th><th>Attendees</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-bk-tbody"></tbody></table></div></div>
+        </div>
+        <!-- Users -->
+        <div id="atab-users" style="display:none;">
+          <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-u-tbody"></tbody></table></div></div>
+        </div>
+        <!-- Rooms -->
+        <div id="atab-rooms" style="display:none;">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:14px;"><button class="btn btn-g" onclick="openAddRoom()">+ Add Room</button></div>
+          <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Room</th><th>Capacity</th><th>Location</th><th>Floor</th><th>Features</th><th>Actions</th></tr></thead><tbody id="admin-r-tbody"></tbody></table></div></div>
+        </div>
+        <!-- Reports -->
+        <div id="atab-reports" style="display:none;">
+          <div class="stats-row" id="admin-r-stats"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+            <div class="card"><div class="card-hdr"><h2>Most Booked Rooms</h2></div><div class="card-body" id="admin-r-rooms"></div></div>
+            <div class="card"><div class="card-hdr"><h2>Bookings by Department</h2></div><div class="card-body" id="admin-r-dept"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+  </div><!-- /app-shell -->
+</div><!-- /page-app -->
+ 
+<!-- ═══ MODALS ═══ -->
+<!-- Decline -->
+<div class="modal-overlay" id="decline-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Cancel Booking</h3><button class="modal-close" onclick="closeModal('decline-modal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Provide a reason for cancelling this booking. The user will be notified.</p>
+      <div class="fg"><label class="fl">Reason (optional)</label><textarea class="fi" id="decline-note" rows="3" placeholder="e.g. Room unavailable, scheduling conflict…"></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('decline-modal')">Back</button>
+        <button class="btn btn-danger" onclick="confirmDecline()">Cancel Booking</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Room detail -->
+<div class="modal-overlay" id="room-detail-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="rdm-name">—</h3><button class="modal-close" onclick="closeModal('room-detail-modal')">✕</button></div>
+    <div class="modal-body">
+      <div id="rdm-meta" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;"></div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--hint);margin-bottom:8px;">Equipment &amp; Features</div>
+      <div id="rdm-feats" style="margin-bottom:16px;"></div>
+      <div id="rdm-slots" style="margin-bottom:16px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('room-detail-modal')">Close</button>
+        <button class="btn btn-g" id="rdm-book-btn" onclick="bookFromModal()">Book This Room →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Edit/Add Room -->
+<div class="modal-overlay" id="room-edit-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="rem-title">Add New Room</h3><button class="modal-close" onclick="closeModal('room-edit-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">Room Name</label><input type="text" class="fi" id="rem-name" placeholder="e.g. Board Room C"></div>
+      <div class="form-row">
+        <div class="fg"><label class="fl">Capacity</label><input type="number" class="fi" id="rem-cap" min="1" placeholder="20"></div>
+        <div class="fg"><label class="fl">Floor</label><input type="number" class="fi" id="rem-floor" min="1" placeholder="2"></div>
+      </div>
+      <div class="fg"><label class="fl">Block / Location</label><input type="text" class="fi" id="rem-block" placeholder="e.g. Block A"></div>
+      <div class="fg"><label class="fl">Features (comma separated)</label><input type="text" class="fi" id="rem-feats" placeholder="Projector, Whiteboard, AC"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('room-edit-modal')">Cancel</button>
+        <button class="btn btn-g" onclick="saveRoom()">Save Room</button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA & STATE
+═══════════════════════════════════════════════════ */
+const SEED = {
+  rooms: [
+    {id:1,name:'Board Room A',capacity:20,floor:2,block:'Block A',features:['Projector','Video Conf.','Whiteboard','AC'],img:'🏛'},
+    {id:2,name:'ICT Training Lab',capacity:30,floor:1,block:'Block B',features:['Computers','Projector','AC','Wifi'],img:'💻'},
+    {id:3,name:'Meeting Room B',capacity:8,floor:3,block:'Block A',features:['TV Screen','Whiteboard','Wifi'],img:'🗂'},
+    {id:4,name:'Executive Suite',capacity:12,floor:4,block:'Block C',features:['Smart Board','Video Conf.','AC'],img:'🏢'},
+    {id:5,name:'Seminar Hall',capacity:50,floor:1,block:'Block D',features:['PA System','Projector','AC','Stage'],img:'🎓'},
+    {id:6,name:'Small Meeting Pod',capacity:4,floor:2,block:'Block A',features:['TV Screen','Wifi'],img:'📦'},
+  ],
+  users: [
+    {id:1,username:'admin',password:'admin123',firstName:'Admin',lastName:'User',email:'admin@mof.gov.sl',department:'ICT Department',role:'admin',approved:true},
+    {id:2,username:'jbangura',password:'pass123',firstName:'James',lastName:'Bangura',email:'j.bangura@mof.gov.sl',department:'ICT Department',role:'user',approved:true},
+    {id:3,username:'akoroma',password:'pass123',firstName:'Adama',lastName:'Koroma',email:'a.koroma@mof.gov.sl',department:'Finance & Accounts',role:'user',approved:true},
+  ],
+  bookings: [
+    {id:1,userId:2,roomId:1,date:'2026-03-18',start:'09:00',end:'11:00',purpose:'Q3 Budget Review',attendees:12,department:'Finance & Accounts',status:'approved',adminNote:'',createdAt:'2026-03-10'},
+    {id:2,userId:2,roomId:2,date:'2026-03-20',start:'14:00',end:'16:00',purpose:'Staff Training Session',attendees:25,department:'ICT Department',status:'approved',adminNote:'',createdAt:'2026-03-12'},
+    {id:3,userId:2,roomId:3,date:'2026-03-26',start:'10:00',end:'11:00',purpose:'Procurement Review',attendees:6,department:'Procurement',status:'approved',adminNote:'',createdAt:'2026-03-13'},
+    {id:4,userId:2,roomId:5,date:'2026-03-10',start:'09:00',end:'13:00',purpose:'Annual Review Meeting',attendees:40,department:'Administration',status:'declined',adminNote:'Room under maintenance.',createdAt:'2026-03-05'},
+    {id:5,userId:2,roomId:4,date:'2026-03-05',start:'10:00',end:'12:00',purpose:'Leadership Meeting',attendees:10,department:'Administration',status:'approved',adminNote:'',createdAt:'2026-02-28'},
+    {id:6,userId:3,roomId:1,date:'2026-03-15',start:'09:00',end:'11:00',purpose:'Finance Committee',attendees:15,department:'Finance & Accounts',status:'approved',adminNote:'',createdAt:'2026-03-08'},
+    {id:7,userId:3,roomId:2,date:'2026-03-15',start:'14:00',end:'16:00',purpose:'ICT Staff Meeting',attendees:20,department:'ICT Department',status:'approved',adminNote:'',createdAt:'2026-03-09'},
+    {id:8,userId:3,roomId:3,date:'2026-03-04',start:'10:00',end:'12:00',purpose:'HR Policy Review',attendees:7,department:'Human Resources',status:'approved',adminNote:'',createdAt:'2026-03-01'},
+    {id:9,userId:3,roomId:4,date:'2026-03-06',start:'09:00',end:'11:00',purpose:'Executive Briefing',attendees:8,department:'Finance & Accounts',status:'approved',adminNote:'',createdAt:'2026-03-02'},
+    {id:10,userId:3,roomId:1,date:'2026-03-12',start:'14:00',end:'16:00',purpose:'Audit Committee',attendees:12,department:'Internal Audit',status:'declined',adminNote:'Conflicting booking.',createdAt:'2026-03-10'},
+    {id:11,userId:2,roomId:6,date:'2026-03-22',start:'11:00',end:'12:00',purpose:'1-on-1 Mentoring',attendees:2,department:'ICT Department',status:'approved',adminNote:'',createdAt:'2026-03-14'},
+    {id:12,userId:3,roomId:5,date:'2026-03-28',start:'08:00',end:'12:00',purpose:'Ministry All-Hands',attendees:45,department:'Administration',status:'approved',adminNote:'',createdAt:'2026-03-15'},
+  ],
+  notifications: [
+    {id:1,userId:2,message:'Your booking for Board Room A on 18 Mar is confirmed.',type:'success',read:false,date:'2026-03-11'},
+    {id:2,userId:2,message:'Your booking for ICT Training Lab on 20 Mar is confirmed.',type:'success',read:false,date:'2026-03-12'},
+    {id:3,userId:2,message:'Your booking for Seminar Hall on 10 Mar was declined. Note: Room under maintenance.',type:'danger',read:true,date:'2026-03-06'},
+    {id:4,userId:3,message:'Your booking for Finance Committee on 15 Mar is confirmed.',type:'success',read:true,date:'2026-03-09'},
+    {id:5,userId:3,message:'Your booking for Ministry All-Hands on 28 Mar is confirmed.',type:'success',read:false,date:'2026-03-15'},
+  ]
+};
+ 
+// ── LocalStorage persistence ──
+function dbGet(k){return JSON.parse(localStorage.getItem('mof_'+k)||'null');}
+function dbSet(k,v){localStorage.setItem('mof_'+k,JSON.stringify(v));}
+function dbInit(){
+  if(!localStorage.getItem('mof_seeded')){
+    Object.entries(SEED).forEach(([k,v])=>dbSet(k,v));
+    dbSet('next_id',20);
+    localStorage.setItem('mof_seeded','1');
+  }
+}
+function nextId(){const n=dbGet('next_id')||20;dbSet('next_id',n+1);return n;}
+dbInit();
+ 
+const DB = {
+  rooms:()=>dbGet('rooms')||[],
+  users:()=>dbGet('users')||[],
+  bookings:()=>dbGet('bookings')||[],
+  notifs:()=>dbGet('notifications')||[],
+  room(id){return this.rooms().find(r=>r.id===parseInt(id));},
+  user(id){return this.users().find(u=>u.id===parseInt(id));},
+  save(k,v){dbSet(k,v);},
+};
+ 
+let CURRENT_USER = null;
+ 
+/* ── AUTH ── */
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  const err=document.getElementById('login-err');
+  err.style.display='none';
+  if(!u||!p){err.textContent='✕ Please enter your username and password.';err.style.display='flex';return;}
+  const user=DB.users().find(x=>x.username===u&&x.password===p);
+  if(!user){err.textContent='✕ Invalid username or password.';err.style.display='flex';return;}
+  CURRENT_USER=user;
+  document.getElementById('hdr-av').textContent=user.firstName[0]+user.lastName[0];
+  document.getElementById('hdr-name').textContent=user.firstName+' '+user.lastName;
+  if(user.role==='admin') document.getElementById('tn-admin').style.display='';
+  else document.getElementById('tn-admin').style.display='none';
+  showPage('page-app');
+  switchView('dashboard');
+}
+ 
+function doLogout(){
+  CURRENT_USER=null;
+  showPage('page-login');
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+}
+ 
+function doRegister(){
+  const fn=document.getElementById('r-fn').value.trim(),ln=document.getElementById('r-ln').value.trim();
+  const em=document.getElementById('r-em').value.trim(),dp=document.getElementById('r-dp').value;
+  const un=document.getElementById('r-un').value.trim(),pw=document.getElementById('r-pw').value,pw2=document.getElementById('r-pw2').value;
+  const err=document.getElementById('reg-err'),ok=document.getElementById('reg-ok');
+  err.style.display='none';ok.style.display='none';
+  if(!fn||!ln||!em||!dp||!un||!pw){err.textContent='✕ Please fill in all required fields.';err.style.display='flex';return;}
+  if(pw!==pw2){err.textContent='✕ Passwords do not match.';err.style.display='flex';return;}
+  if(pw.length<6){err.textContent='✕ Password must be at least 6 characters.';err.style.display='flex';return;}
+  const users=DB.users();
+  if(users.find(u=>u.username===un)){err.textContent='✕ Username already taken.';err.style.display='flex';return;}
+  if(users.find(u=>u.email===em)){err.textContent='✕ Email already registered.';err.style.display='flex';return;}
+  users.push({id:Date.now(),firstName:fn,lastName:ln,email:em,department:dp,username:un,password:pw,role:'user',approved:true});
+  DB.save('users',users);
+  ok.textContent='✓ Account created successfully! You can now sign in.';
+  ok.style.display='flex';
+  setTimeout(()=>showPage('page-login'),2500);
+}
+ 
+/* ── NAVIGATION ── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+ 
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab-nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(document.getElementById('tn-'+name)) document.getElementById('tn-'+name).classList.add('active');
+  // render the active view
+  const renders={
+    dashboard:renderDashboard, rooms:renderRooms, calendar:renderCalendar,
+    mybookings:renderMyBookings, notifications:renderNotifications,
+    admin:()=>renderAdminBookings(), book:initBookForm
+  };
+  if(renders[name]) renders[name]();
+}
+ 
+/* ── UTILS ── */
+function toMins(t){const[h,m]=t.split(':').map(Number);return h*60+m;}
+function toTime(m){const h=Math.floor(m/60),mm=m%60;return(h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;}
+function duration(s,e){const d=toMins(e)-toMins(s);if(d<=0)return'—';return Math.floor(d/60)+'h'+(d%60?' '+d%60+'m':'');}
+function timeSlots(){const s=[];for(let m=8*60;m<=17*60;m+=30)s.push(toTime(m));return s;}
+function fmtDate(str){if(!str)return'';const d=new Date(str+'T00:00:00');return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+function fmtShort(str){if(!str)return{d:'',m:'',y:''};const dt=new Date(str+'T00:00:00');const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return{d:dt.getDate(),m:M[dt.getMonth()],y:dt.getFullYear()};}
+function badge(status){const map={approved:'bs',pending:'bp',declined:'bd',cancelled:'bgr'};const lbl=status?status[0].toUpperCase()+status.slice(1):'—';return`<span class="badge ${map[status]||'bgr'}">${lbl}</span>`;}
+function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening';}
+function pad(n){return n<10?'0'+n:String(n);}
+function dateKey(y,m,d){return`${y}-${pad(m+1)}-${pad(d)}`;}
+const TODAY = new Date().toISOString().split('T')[0];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ 
+function bookingsForRoomDate(rid,date){
+  return DB.bookings().filter(b=>b.roomId===parseInt(rid)&&b.date===date&&b.status!=='declined'&&b.status!=='cancelled');
+}
+function roomAvailable(rid,date,start,end,excludeId){
+  return!DB.bookings().some(b=>b.roomId===parseInt(rid)&&b.date===date&&b.id!==excludeId&&b.status!=='declined'&&b.status!=='cancelled'&&!(end<=b.start||start>=b.end));
+}
+function pushNotif(userId,message,type){
+  const ns=DB.notifs();
+  ns.unshift({id:nextId(),userId:parseInt(userId),message,type,read:false,date:TODAY});
+  DB.save('notifications',ns);
+  updateNotifBadge();
+}
+function updateNotifBadge(){
+  if(!CURRENT_USER) return;
+  const cnt=DB.notifs().filter(n=>n.userId===CURRENT_USER.id&&!n.read).length;
+  const badge=document.getElementById('notif-badge');
+  badge.style.display=cnt>0?'':'none';
+  badge.textContent=cnt;
+}
+ 
+/* ═══ DASHBOARD ═══ */
+function renderDashboard(){
+  const now=new Date();
+  document.getElementById('db-greet').textContent=greeting()+', '+CURRENT_USER.firstName+' 👋';
+  document.getElementById('db-date').textContent=DAYS[now.getDay()]+', '+now.getDate()+' '+MONS[now.getMonth()]+' '+now.getFullYear();
+  const mine=DB.bookings().filter(b=>b.userId===CURRENT_USER.id);
+  const all=DB.bookings();
+  const rooms=DB.rooms();
+  const upcoming=mine.filter(b=>b.date>=TODAY&&b.status!=='cancelled'&&b.status!=='declined');
+  const todayRids=new Set(all.filter(b=>b.date===TODAY&&b.status!=='cancelled'&&b.status!=='declined').map(b=>b.roomId));
+  const availNow=rooms.filter(r=>!todayRids.has(r.id));
+ 
+  document.getElementById('db-stats').innerHTML=`
+    <div class="stat-card"><div class="s-bar" style="background:var(--g);"></div><div class="s-lbl">Upcoming</div><div class="s-val">${upcoming.length}</div><div class="s-sub">bookings ahead</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--b);"></div><div class="s-lbl">Confirmed</div><div class="s-val">${mine.filter(b=>b.status==='approved').length}</div><div class="s-sub">booked</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--gold);"></div><div class="s-lbl">Today</div><div class="s-val">${mine.filter(b=>b.date===TODAY&&b.status==='approved').length}</div><div class="s-sub">bookings today</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--g);"></div><div class="s-lbl">Available Now</div><div class="s-val">${availNow.length}</div><div class="s-sub">of ${rooms.length} rooms</div></div>
+  `;
+  const next4=upcoming.sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)).slice(0,4);
+  document.getElementById('db-upcoming').innerHTML=next4.length?next4.map(b=>{
+    const r=DB.room(b.roomId),dt=fmtShort(b.date);
+    return`<div class="bk-row"><div class="bk-date"><div class="d">${dt.d}</div><div class="m">${dt.m}</div></div><div class="bk-bar"></div><div class="bk-info"><div class="bi-room">${r?.name||'—'}</div><div class="bi-meta"><span>${b.start}–${b.end}</span><span>·</span><span>${b.purpose}</span><span>·</span>${badge(b.status)}</div></div></div>`;
+  }).join(''):'<div style="text-align:center;padding:28px;color:var(--hint);font-size:13px;">📭 No upcoming bookings<br><button class="btn btn-g btn-sm" onclick="switchView(\'book\')" style="margin-top:10px;">Book a Room</button></div>';
+ 
+  const todaySched=all.filter(b=>b.date===TODAY&&b.status!=='cancelled'&&b.status!=='declined').sort((a,b)=>a.start.localeCompare(b.start));
+  document.getElementById('db-schedule').innerHTML=todaySched.length?todaySched.map(b=>{
+    const r=DB.room(b.roomId);
+    return`<div class="bk-row"><div class="bk-date"><div class="d" style="font-size:14px;">${b.start}</div><div class="m">${b.end}</div></div><div class="bk-bar" style="background:var(--b);"></div><div class="bk-info"><div class="bi-room">${r?.name||'—'}</div><div class="bi-meta" style="color:var(--bd);">${b.purpose}</div></div></div>`;
+  }).join(''):'<div style="padding:16px;text-align:center;color:var(--hint);font-size:13px;">No bookings today</div>';
+ 
+  document.getElementById('db-quick').innerHTML=availNow.length?availNow.slice(0,4).map(r=>
+    `<button class="quick-room" onclick="bookRoom(${r.id})"><span class="qr-dot" style="background:#1EB53A;"></span><span class="qr-name">${r.name}</span><span class="qr-cap">Cap. ${r.capacity}</span></button>`
+  ).join(''):'<p style="font-size:13px;color:var(--hint);text-align:center;padding:12px 0;">All rooms currently booked</p>';
+  updateNotifBadge();
+}
+ 
+/* ═══ ROOMS ═══ */
+let roomCF='all';
+function renderRooms(){
+  const date=document.getElementById('room-date').value||TODAY;
+  document.getElementById('room-date').value=date;
+  const rooms=DB.rooms(); let vis=0;
+  document.getElementById('rooms-grid').innerHTML=rooms.map(r=>{
+    const av=bookingsForRoomDate(r.id,date).length===0;
+    let show=true;
+    if(roomCF==='available'&&!av) show=false;
+    if(roomCF==='small'&&r.capacity>10) show=false;
+    if(roomCF==='large'&&r.capacity<=10) show=false;
+    if(show) vis++;
+    const bks=bookingsForRoomDate(r.id,date);
+    const nxt=!av?'Next free: '+[...bks].sort((a,b)=>b.end.localeCompare(a.end))[0].end:'';
+    return`<div class="room-card" style="display:${show?'':'none'}">
+      <div class="rc-img"><span class="ri">${r.img}</span><div class="avail-pill"><span class="adot" style="background:${av?'#1EB53A':'#e74c3c'};"></span>${av?'Available':'Occupied'}</div></div>
+      <div class="rc-body">
+        <div class="rc-name">${r.name}</div>
+        <div class="rc-meta"><span>👥 ${r.capacity} seats</span><span>📍 ${r.block}</span><span>🏢 Floor ${r.floor}</span></div>
+        <div>${r.features.map(f=>`<span class="feat">${f}</span>`).join('')}</div>
+      </div>
+      <div class="rc-foot">
+        <span class="nxt">${av?'<strong style="color:var(--gd);">Available now</strong>':nxt}</span>
+        <div style="display:flex;gap:7px;">
+          <button class="btn btn-ghost btn-sm" onclick="openRoomDetail(${r.id},'${date}')">Details</button>
+          <button class="btn ${av?'btn-g':'btn-ghost'} btn-sm" onclick="bookRoom(${r.id})">${av?'Book Now':'Schedule'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('rooms-empty').style.display=vis===0?'block':'none';
+}
+function roomFilter(el,t){
+  document.querySelectorAll('#view-rooms .fp').forEach(f=>f.classList.remove('active'));
+  el.classList.add('active'); roomCF=t; renderRooms();
+}
+let rdmRoomId=null;
+function openRoomDetail(rid,date){
+  const r=DB.room(rid),av=bookingsForRoomDate(rid,date).length===0;
+  const bks=bookingsForRoomDate(rid,date).sort((a,b)=>a.start.localeCompare(b.start));
+  rdmRoomId=rid;
+  document.getElementById('rdm-name').textContent=r.name;
+  document.getElementById('rdm-meta').innerHTML=`<span style="font-size:13px;color:var(--sub);">👥 ${r.capacity} seats</span><span style="font-size:13px;color:var(--sub);">📍 ${r.block}</span><span style="font-size:13px;color:var(--sub);">🏢 Floor ${r.floor}</span><span style="font-size:13px;color:${av?'var(--gd)':'#c0392b'};font-weight:600;">${av?'✅ Available':'🔴 Occupied'}</span>`;
+  document.getElementById('rdm-feats').innerHTML=r.features.map(f=>`<span class="feat">${f}</span>`).join('');
+  document.getElementById('rdm-slots').innerHTML=bks.length
+    ?'<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--hint);margin-bottom:8px;">Booked on '+date+'</div>'+bks.map(b=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px;"><span style="font-weight:600;">'+b.start+' – '+b.end+'</span><span style="color:var(--sub);">'+b.purpose+'</span></div>').join('')
+    :'<div class="alert alert-s">✓ No bookings on '+date+' — room is free all day.</div>';
+  openModal('room-detail-modal');
+}
+function bookFromModal(){closeModal('room-detail-modal');if(rdmRoomId) bookRoom(rdmRoomId);}
+function bookRoom(rid){
+  selectedBookRoomId=rid;
+  switchView('book');
+  if(rid){document.getElementById('bk-room').value=rid;onBookRoom();}
+}
+let selectedBookRoomId=null;
+ 
+/* ═══ BOOK FORM ═══ */
+function initBookForm(){
+  const rsel=document.getElementById('bk-room');
+  rsel.innerHTML='<option value="">— Choose a room —</option>';
+  DB.rooms().forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=`${r.name} (Cap. ${r.capacity})`;rsel.appendChild(o);});
+  const st=document.getElementById('bk-st'),et=document.getElementById('bk-et');
+  st.innerHTML='<option value="">— Select —</option>';
+  et.innerHTML='<option value="">— Select —</option>';
+  timeSlots().forEach(t=>{
+    [st,et].forEach(s=>{const o=document.createElement('option');o.value=t;o.textContent=t;s.appendChild(o);});
+  });
+  const td=TODAY;
+  document.getElementById('bk-date').min=td;
+  document.getElementById('bk-date').value=td;
+  document.getElementById('book-success').style.display='none';
+  document.getElementById('book-form').style.display='grid';
+  document.getElementById('bk-ferr').style.display='none';
+  document.getElementById('bk-cwarn').style.display='none';
+  document.getElementById('bk-prev').style.display='none';
+  document.getElementById('book-title').textContent='Book a Room';
+  ['bk-purp','bk-att','bk-req'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('bk-dept').value='';
+  if(selectedBookRoomId){document.getElementById('bk-room').value=selectedBookRoomId;onBookRoom();}
+  selectedBookRoomId=null;
+}
+function onBookRoom(){
+  const rid=parseInt(document.getElementById('bk-room').value); if(!rid) return;
+  const r=DB.room(rid);
+  document.getElementById('book-title').textContent='Book '+r.name;
+  document.getElementById('bk-pi').textContent=r.img;
+  document.getElementById('bk-pn').textContent=r.name;
+  document.getElementById('bk-pcap').textContent=r.capacity+' people';
+  document.getElementById('bk-ploc').textContent=r.block;
+  document.getElementById('bk-pfl').textContent='Floor '+r.floor;
+  document.getElementById('bk-pft').textContent=r.features.join(', ');
+  document.getElementById('bk-caphint').textContent='Max capacity: '+r.capacity+' people';
+  document.getElementById('bk-att').max=r.capacity;
+  onBookDate();
+}
+function onBookDate(){
+  const rid=document.getElementById('bk-room').value,date=document.getElementById('bk-date').value;
+  if(!rid||!date) return;
+  const bks=bookingsForRoomDate(parseInt(rid),date);
+  const av=roomAvailable(parseInt(rid),date,'00:00','23:59');
+  document.getElementById('bk-pst').textContent=av?'✅ Available':'⚠ Some slots booked';
+  document.getElementById('bk-pst').style.color=av?'#1EB53A':'#C9961A';
+  const allSlots=timeSlots().slice(0,-1);
+  document.getElementById('bk-slots').innerHTML=allSlots.map(s=>{
+    const endMins=toMins(s)+30,endStr=toTime(endMins);
+    const booked=bks.some(b=>!(endStr<=b.start||s>=b.end));
+    return`<button class="slot ${booked?'booked':''}" ${!booked?`onclick="pickSlot('${s}')"`:'disabled'}>${s}${booked?'<br><span style="font-size:9px;">Booked</span>':''}</button>`;
+  }).join('');
+  onBookTime();
+}
+function pickSlot(s){
+  document.getElementById('bk-st').value=s;
+  document.getElementById('bk-et').value=toTime(toMins(s)+60);
+  onBookTime();
+}
+function onBookTime(){
+  const rid=document.getElementById('bk-room').value,date=document.getElementById('bk-date').value;
+  const s=document.getElementById('bk-st').value,e=document.getElementById('bk-et').value;
+  const w=document.getElementById('bk-cwarn'),pr=document.getElementById('bk-prev');
+  w.style.display='none';
+  if(rid&&date&&s&&e){
+    if(toMins(e)<=toMins(s)){w.textContent='✕ End time must be after start time.';w.style.display='flex';pr.style.display='none';return;}
+    if(toMins(e)-toMins(s)>240){w.textContent='✕ Maximum booking duration is 4 hours.';w.style.display='flex';pr.style.display='none';return;}
+    if(!roomAvailable(parseInt(rid),date,s,e)){w.textContent='✕ Room already booked for this slot. Please choose another.';w.style.display='flex';pr.style.display='none';return;}
+    const r=DB.room(parseInt(rid)),d=new Date(date+'T00:00:00');
+    const DS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    pr.style.display='block';
+    document.getElementById('pp-room').textContent=r.name;
+    document.getElementById('pp-date').textContent=DS[d.getDay()]+' '+d.getDate()+' '+MS[d.getMonth()]+' '+d.getFullYear();
+    document.getElementById('pp-time').textContent=s+' – '+e;
+    document.getElementById('pp-dur').textContent=duration(s,e);
+  } else pr.style.display='none';
+}
+function submitBooking(){
+  const rid=document.getElementById('bk-room').value,date=document.getElementById('bk-date').value;
+  const s=document.getElementById('bk-st').value,e=document.getElementById('bk-et').value;
+  const purp=document.getElementById('bk-purp').value.trim(),att=parseInt(document.getElementById('bk-att').value);
+  const dept=document.getElementById('bk-dept').value,req=document.getElementById('bk-req').value.trim();
+  const fe=document.getElementById('bk-ferr'); fe.style.display='none';
+  if(!rid||!date||!s||!e||!purp||!att||!dept){fe.textContent='✕ Please fill in all required fields.';fe.style.display='flex';return;}
+  if(document.getElementById('bk-cwarn').style.display!=='none'){fe.textContent='✕ Please resolve the time conflict before submitting.';fe.style.display='flex';return;}
+  const bks=DB.bookings();
+  const conflict=bks.find(b=>b.roomId===parseInt(rid)&&b.date===date&&b.status!=='declined'&&b.status!=='cancelled'&&!(e<=b.start||s>=b.end));
+  if(conflict){fe.textContent='✕ This room is already booked for that time slot.';fe.style.display='flex';return;}
+  const booking={id:nextId(),userId:CURRENT_USER.id,roomId:parseInt(rid),date,start:s,end:e,purpose:purp,attendees:att,department:dept,requirements:req,status:'approved',adminNote:'',createdAt:TODAY};
+  bks.push(booking); DB.save('bookings',bks);
+  pushNotif(CURRENT_USER.id,`Your booking for ${DB.room(parseInt(rid))?.name} on ${fmtDate(date)} is confirmed.`,'success');
+  document.getElementById('book-form').style.display='none';
+  document.getElementById('book-success').style.display='flex';
+  window.scrollTo(0,0);
+}
+ 
+/* ═══ MY BOOKINGS ═══ */
+let mbFilter='all';
+function renderMyBookings(){
+  const mine=DB.bookings().filter(b=>b.userId===CURRENT_USER.id).sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));
+  const up=mine.filter(b=>b.date>=TODAY&&b.status!=='cancelled'&&b.status!=='declined');
+  const past=mine.filter(b=>b.date<TODAY||b.status==='cancelled'||b.status==='declined');
+  ['all','up','past'].forEach((k,i)=>{
+    const counts=[mine.length,up.length,past.length];
+    document.getElementById('tc-'+k).textContent=counts[i];
+  });
+  document.getElementById('mb-stats').innerHTML=`
+    <div class="stat-card"><div class="s-bar" style="background:var(--b);"></div><div class="s-lbl">Total</div><div class="s-val">${mine.length}</div><div class="s-sub">all time</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--g);"></div><div class="s-lbl">Confirmed</div><div class="s-val">${mine.filter(b=>b.status==='approved').length}</div><div class="s-sub">booked</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--gold);"></div><div class="s-lbl">Upcoming</div><div class="s-val">${up.length}</div><div class="s-sub">ahead</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:#c0392b;"></div><div class="s-lbl">Cancelled</div><div class="s-val">${mine.filter(b=>b.status==='cancelled'||b.status==='declined').length}</div><div class="s-sub">cancelled</div></div>
+  `;
+  const map={all:mine,upcoming:up,past};
+  const filtered=map[mbFilter]||mine;
+  const STRIPE={approved:'var(--g)',declined:'#c0392b',cancelled:'#9E9E9E'};
+  const list=document.getElementById('mb-list'),em=document.getElementById('mb-empty');
+  if(!filtered.length){list.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  list.innerHTML=filtered.map(b=>{
+    const r=DB.room(b.roomId),dt=fmtShort(b.date);
+    const canCancel=(b.status==='pending'||b.status==='approved')&&b.date>=TODAY;
+    return`<div class="bk-card" id="bkc-${b.id}">
+      <div style="background:${STRIPE[b.status]||'#9E9E9E'};"></div>
+      <div class="bk-inner">
+        <div class="bkc-date"><div class="d">${dt.d}</div><div class="m">${dt.m}</div><div class="y">${dt.y}</div></div>
+        <div class="bkc-info">
+          <div class="bi-room">${r?.name||'—'}</div>
+          <div class="bi-meta"><span>🕐 ${b.start}–${b.end}</span><span>·</span><span>👥 ${b.attendees}</span><span>·</span><span style="font-style:italic;">"${b.purpose}"</span><span>·</span><span>${b.department}</span></div>
+          ${b.adminNote?`<div class="admin-note"><strong>Admin note:</strong> ${b.adminNote}</div>`:''}
+        </div>
+        <div class="bkc-actions">
+          ${badge(b.status)}
+          ${canCancel?`<button class="btn btn-dg btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function mbTab(el,t){
+  document.querySelectorAll('.my-tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active'); mbFilter=t; renderMyBookings();
+}
+function cancelBooking(id){
+  if(!confirm('Cancel this booking?')) return;
+  const bks=DB.bookings(),b=bks.find(x=>x.id===id);
+  if(b){b.status='cancelled';DB.save('bookings',bks);}
+  const card=document.getElementById('bkc-'+id);
+  card.style.transition='opacity .3s';card.style.opacity='0';
+  setTimeout(renderMyBookings,320);
+}
+ 
+/* ═══ NOTIFICATIONS ═══ */
+function renderNotifications(){
+  const ns=DB.notifs().filter(n=>n.userId===CURRENT_USER.id);
+  const list=document.getElementById('ni-list'),em=document.getElementById('ni-empty'),card=document.getElementById('ni-card');
+  if(!ns.length){list.innerHTML='';em.style.display='block';card.style.display='none';return;}
+  em.style.display='none';card.style.display='';
+  const ICON={success:'✓',info:'ℹ',danger:'✕'},BG={success:'ni-s',info:'ni-i',danger:'ni-d'};
+  list.innerHTML=ns.map(n=>`
+    <div class="ni ${n.read?'':'unread'}">
+      <div class="ni-icon ${BG[n.type]||'ni-i'}">${ICON[n.type]||'ℹ'}</div>
+      <div style="flex:1;">
+        <div class="ni-msg">${n.message}</div>
+        <div class="ni-date">${fmtDate(n.date)}</div>
+      </div>
+      ${!n.read?`<button class="btn btn-ghost btn-xs" onclick="markOneRead(${n.id})">Mark read</button>`:''}
+    </div>`).join('');
+}
+function markAllRead(){
+  const ns=DB.notifs();
+  ns.filter(n=>n.userId===CURRENT_USER.id).forEach(n=>n.read=true);
+  DB.save('notifications',ns);
+  updateNotifBadge();
+  renderNotifications();
+}
+function markOneRead(id){
+  const ns=DB.notifs(),n=ns.find(x=>x.id===id);
+  if(n){n.read=true;DB.save('notifications',ns);}
+  updateNotifBadge();
+  renderNotifications();
+}
+ 
+/* ═══ CALENDAR ═══ */
+let calCur=new Date(),calSel=TODAY;
+calCur.setDate(1);
+const MNAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAL_COLORS={approved:'var(--g)',pending:'var(--gold)',declined:'#c0392b'};
+ 
+function renderCalendar(){
+  const y=calCur.getFullYear(),m=calCur.getMonth();
+  document.getElementById('cal-title').textContent=MNAMES[m]+' '+y;
+  document.getElementById('mini-title').textContent=MNAMES[m]+' '+y;
+  const first=new Date(y,m,1);
+  let sd=(first.getDay()+6)%7;
+  const dim=new Date(y,m+1,0).getDate(),dip=new Date(y,m,0).getDate();
+  const evtDates=new Set(DB.bookings().filter(b=>b.status!=='cancelled'&&b.status!=='declined').map(b=>b.date));
+  let cells=[];
+  for(let i=sd-1;i>=0;i--) cells.push({n:dip-i,cur:false});
+  for(let i=1;i<=dim;i++) cells.push({n:i,cur:true});
+  let nx=1; while(cells.length%7!==0) cells.push({n:nx++,cur:false});
+ 
+  document.getElementById('cal-days').innerHTML=cells.map(c=>{
+    const k=c.cur?dateKey(y,m,c.n):'';
+    const isT=k===TODAY,hasE=c.cur&&evtDates.has(k),isSel=k===calSel;
+    let cls='cday';
+    if(!c.cur) cls+=' other-month'; else if(isT) cls+=' today'; else if(isSel) cls+=' selected'; else if(hasE) cls+=' has-event';
+    return`<button class="${cls}" ${c.cur?`onclick="calPick('${k}')"`:''}>${c.n}${hasE?'<span class="ev-dot"></span>':''}</button>`;
+  }).join('');
+ 
+  document.getElementById('mini-lbls').innerHTML='MTWTFSS'.split('').map(l=>`<div style="text-align:center;font-size:8px;font-weight:700;text-transform:uppercase;color:var(--hint);">${l}</div>`).join('');
+  document.getElementById('mini-days').innerHTML=cells.map(c=>{
+    const k=c.cur?dateKey(y,m,c.n):'';
+    const isT=k===TODAY,hasB=c.cur&&evtDates.has(k),isSel=k===calSel;
+    let s='aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:10px;font-weight:500;cursor:pointer;background:none;border:none;font-family:"Plus Jakarta Sans",sans-serif;';
+    if(!c.cur) s+='color:#C0D4C8;';
+    else if(isT) s+='background:var(--g);color:#fff;font-weight:700;';
+    else if(isSel) s+='background:var(--gbg);color:var(--gd);border:1px solid var(--g)!important;';
+    else if(hasB) s+='background:var(--bbg);color:var(--bd);font-weight:600;';
+    return`<button style="${s}" ${c.cur?`onclick="calPick('${k}')"`:''}>${c.n}</button>`;
+  }).join('');
+  renderCalEvents(calSel);
+}
+function calPick(k){calSel=k;renderCalendar();}
+function renderCalEvents(k){
+  const bks=DB.bookings().filter(b=>b.date===k&&b.status!=='cancelled'&&b.status!=='declined').sort((a,b)=>a.start.localeCompare(b.start));
+  const dt=fmtShort(k);
+  document.getElementById('ev-title').textContent=`${dt.d} ${dt.m} ${dt.y}`;
+  const body=document.getElementById('ev-body');
+  if(!bks.length){body.innerHTML='<div style="padding:18px;text-align:center;color:var(--hint);font-size:13px;">No bookings on this date.<br><button class="btn btn-ghost btn-sm" onclick="switchView(\'book\')" style="margin-top:8px;">+ Book this day</button></div>';return;}
+  body.innerHTML=bks.map(b=>{
+    const r=DB.room(b.roomId);
+    return`<div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bdr);">
+      <div style="text-align:center;width:44px;flex-shrink:0;"><div style="font-size:12px;font-weight:700;color:var(--b);line-height:1.3;">${b.start}</div><div style="font-size:10px;color:var(--hint);">–${b.end}</div></div>
+      <div style="width:3px;border-radius:3px;background:${CAL_COLORS[b.status]||'var(--g)'};align-self:stretch;flex-shrink:0;min-height:28px;"></div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--txt);">${r?.name||'—'}</div><div style="font-size:11px;color:var(--sub);margin-top:2px;">${b.purpose}</div><div style="margin-top:4px;">${badge(b.status)}</div></div>
+    </div>`;
+  }).join('')+'<div style="padding:10px 14px;"><button class="btn btn-ghost btn-sm" onclick="switchView(\'book\')" style="width:100%;justify-content:center;">+ Book Another Slot</button></div>';
+}
+function calMonth(d){calCur.setMonth(calCur.getMonth()+d);renderCalendar();}
+function calToday(){calCur=new Date();calCur.setDate(1);calSel=TODAY;renderCalendar();}
+ 
+/* ═══ ADMIN ═══ */
+let adminBkF='all',pendDeclineId=null,editRoomId=null;
+function adminTab(el,tab){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['bookings','users','rooms','reports'].forEach(t=>document.getElementById('atab-'+t).style.display=t===tab?'':'none');
+  if(tab==='reports') renderAdminReports();
+  if(tab==='users') renderAdminUsers();
+  if(tab==='rooms') renderAdminRooms();
+}
+function adminBkFilter(el,s){
+  document.querySelectorAll('#atab-bookings .fp').forEach(f=>f.classList.remove('active'));
+  el.classList.add('active'); adminBkF=s; renderAdminBookings();
+}
+function renderAdminBookings(){
+  let bks=DB.bookings();
+  if(adminBkF!=='all') bks=bks.filter(b=>b.status===adminBkF);
+  bks.sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));
+  document.getElementById('admin-bk-tbody').innerHTML=bks.map(b=>{
+    const r=DB.room(b.roomId),u=DB.user(b.userId),dt=fmtShort(b.date);
+    return`<tr>
+      <td><strong>${dt.d} ${dt.m} ${dt.y}</strong></td>
+      <td>${r?.name||'—'}</td>
+      <td>${u?u.firstName+' '+u.lastName:'—'}<br><small style="color:var(--hint);">${u?.department||''}</small></td>
+      <td style="max-width:160px;">${b.purpose}</td>
+      <td>${b.start}–${b.end}<br><small style="color:var(--hint);">${duration(b.start,b.end)}</small></td>
+      <td>${b.attendees}</td>
+      <td>${badge(b.status)}${b.adminNote?`<br><small style="color:var(--hint);font-size:10px;">${b.adminNote}</small>`:''}</td>
+      <td style="white-space:nowrap;">${b.status==='approved'?`<button class="btn btn-danger btn-xs" onclick="adminCancel(${b.id})">Cancel</button>`:'—'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--hint);">No bookings found</td></tr>';
+}
+function adminCancel(id){
+  if(!confirm('Cancel this booking?')) return;
+  const bks=DB.bookings(),b=bks.find(x=>x.id===id);
+  if(b){b.status='cancelled';DB.save('bookings',bks);pushNotif(b.userId,`Your booking for ${DB.room(b.roomId)?.name} on ${fmtDate(b.date)} has been cancelled by admin.`,'danger');}
+  renderAdminBookings();
+}
+function openDecline(id){pendDeclineId=id;document.getElementById('decline-note').value='';openModal('decline-modal');}
+function confirmDecline(){
+  if(!pendDeclineId) return;
+  const note=document.getElementById('decline-note').value.trim();
+  const bks=DB.bookings(),b=bks.find(x=>x.id===pendDeclineId);
+  if(b){b.status='cancelled';b.adminNote=note;DB.save('bookings',bks);pushNotif(b.userId,`Your booking for ${DB.room(b.roomId)?.name} on ${fmtDate(b.date)} was cancelled.${note?' Note: '+note:''}`,'danger');}
+  closeModal('decline-modal'); pendDeclineId=null; renderAdminBookings();
+}
+function renderAdminUsers(){
+  document.getElementById('admin-u-tbody').innerHTML=DB.users().map(u=>`<tr>
+    <td><strong>${u.firstName} ${u.lastName}</strong></td>
+    <td><code>${u.username}</code></td>
+    <td>${u.email}</td>
+    <td>${u.department}</td>
+    <td>${u.role==='admin'?'<span class="badge bb">Admin</span>':'<span class="badge bgr">Staff</span>'}</td>
+    <td><span class="badge bs">Active</span></td>
+    <td>
+      ${u.role!=='admin'?`<button class="btn btn-ghost btn-xs" onclick="toggleAdmin(${u.id})">Make Admin</button>`:''}
+    </td>
+  </tr>`).join('');
+}
+function approveUser(id){const us=DB.users(),u=us.find(x=>x.id===id);if(u){u.approved=true;DB.save('users',us);}renderAdminUsers();}
+function toggleAdmin(id){const us=DB.users(),u=us.find(x=>x.id===id);if(u){u.role=u.role==='admin'?'user':'admin';DB.save('users',us);}renderAdminUsers();}
+function renderAdminRooms(){
+  document.getElementById('admin-r-tbody').innerHTML=DB.rooms().map(r=>`<tr>
+    <td><strong>${r.img} ${r.name}</strong></td><td>${r.capacity} people</td><td>${r.block}</td><td>Floor ${r.floor}</td>
+    <td style="font-size:12px;">${r.features.join(', ')}</td>
+    <td><button class="btn btn-ghost btn-xs" onclick="openEditRoom(${r.id})">Edit</button><button class="btn btn-danger btn-xs" onclick="deleteRoom(${r.id})" style="margin-left:4px;">Delete</button></td>
+  </tr>`).join('');
+}
+function openAddRoom(){editRoomId=null;document.getElementById('rem-title').textContent='Add New Room';['rem-name','rem-cap','rem-floor','rem-block','rem-feats'].forEach(id=>document.getElementById(id).value='');openModal('room-edit-modal');}
+function openEditRoom(id){
+  const r=DB.room(id); editRoomId=id;
+  document.getElementById('rem-title').textContent='Edit Room';
+  document.getElementById('rem-name').value=r.name; document.getElementById('rem-cap').value=r.capacity;
+  document.getElementById('rem-floor').value=r.floor; document.getElementById('rem-block').value=r.block;
+  document.getElementById('rem-feats').value=r.features.join(', ');
+  openModal('room-edit-modal');
+}
+function saveRoom(){
+  const n=document.getElementById('rem-name').value.trim(),c=parseInt(document.getElementById('rem-cap').value);
+  const fl=parseInt(document.getElementById('rem-floor').value),b=document.getElementById('rem-block').value.trim();
+  const fts=document.getElementById('rem-feats').value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(!n||!c||!fl||!b){alert('Please fill in all fields.');return;}
+  const rooms=DB.rooms();
+  if(editRoomId){const r=rooms.find(x=>x.id===editRoomId);if(r)Object.assign(r,{name:n,capacity:c,floor:fl,block:b,features:fts});}
+  else rooms.push({id:nextId(),name:n,capacity:c,floor:fl,block:b,features:fts,img:'🏛'});
+  DB.save('rooms',rooms); closeModal('room-edit-modal'); renderAdminRooms();
+}
+function deleteRoom(id){if(!confirm('Delete this room?'))return;DB.save('rooms',DB.rooms().filter(r=>r.id!==id));renderAdminRooms();}
+function renderAdminReports(){
+  const bks=DB.bookings(),rooms=DB.rooms(),users=DB.users();
+  document.getElementById('admin-r-stats').innerHTML=`
+    <div class="stat-card"><div class="s-bar" style="background:var(--b);"></div><div class="s-lbl">Total Bookings</div><div class="s-val">${bks.length}</div><div class="s-sub">all time</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--g);"></div><div class="s-lbl">Confirmed</div><div class="s-val">${bks.filter(b=>b.status==='approved').length}</div><div class="s-sub">active bookings</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:#c0392b;"></div><div class="s-lbl">Cancelled</div><div class="s-val">${bks.filter(b=>b.status==='cancelled'||b.status==='declined').length}</div><div class="s-sub">cancelled</div></div>
+    <div class="stat-card"><div class="s-bar" style="background:var(--g);"></div><div class="s-lbl">Total Users</div><div class="s-val">${users.length}</div><div class="s-sub">registered staff</div></div>
+  `;
+  const rc={};bks.filter(b=>b.status!=='cancelled'&&b.status!=='declined').forEach(b=>{rc[b.roomId]=(rc[b.roomId]||0)+1;});
+  const rs=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const rmax=rs[0]?.[1]||1;
+  document.getElementById('admin-r-rooms').innerHTML=rs.map(([id,cnt])=>{
+    const r=DB.room(parseInt(id)),pct=Math.round(cnt/rmax*100);
+    return`<div class="bar-row"><div class="bar-label"><span>${r?.name||'—'}</span><span>${cnt} booking${cnt!==1?'s':''}</span></div><div class="bar-bg"><div class="bar-fill" style="background:var(--g);width:${pct}%;"></div></div></div>`;
+  }).join('')||'<p style="color:var(--hint);font-size:13px;">No data yet</p>';
+  const dc={};bks.filter(b=>b.status==='approved').forEach(b=>{dc[b.department]=(dc[b.department]||0)+1;});
+  const ds=Object.entries(dc).sort((a,b)=>b[1]-a[1]);const dmax=ds[0]?.[1]||1;
+  document.getElementById('admin-r-dept').innerHTML=ds.map(([d,cnt])=>{
+    const pct=Math.round(cnt/dmax*100);
+    return`<div class="bar-row"><div class="bar-label"><span>${d}</span><span>${cnt}</span></div><div class="bar-bg"><div class="bar-fill" style="background:var(--b);width:${pct}%;"></div></div></div>`;
+  }).join('')||'<p style="color:var(--hint);font-size:13px;">No confirmed bookings yet</p>';
+}
+ 
+/* ═══ MODALS ═══ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+ 
+/* ── Keyboard enter on login ── */
+['l-user','l-pass'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+ 
+/* ── Init room date ── */
+document.getElementById('room-date').value=TODAY;
+</script>
+</body>
+</html>
